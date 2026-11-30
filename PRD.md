@@ -1,12 +1,12 @@
 # Product Requirements Document — ALL IN ONE Translation
 
 **Version:** 1.0  
-**Status:** Initial portfolio website implemented; public contact address configured (email-app flow requires device testing)  
+**Status:** Portfolio and local brief builder implemented; direct inquiries pending a private contact channel
 **Date:** 2026-11-30
 
 ## 1. Product overview
 
-ALL IN ONE Translation is a responsive portfolio and lead-generation website for a translation-scouting and language-services offering. It presents one approachable place to start a translation project, communicates the breadth of supported work, and helps visitors prepare a useful project brief.
+ALL IN ONE Translation is a responsive portfolio website for a translation-scouting and language-services offering. It presents one approachable place to explore the service, communicates the breadth of supported work, and helps visitors prepare a useful project brief. Direct inquiries are not active until a private contact channel is configured.
 
 The stated service scope is **language pairs worldwide except Nigerian languages** and **translation-related work across every field**. The site should communicate this clearly without implying that every individual language pair, specialist, certification, or deadline is guaranteed before a brief is reviewed.
 
@@ -16,7 +16,7 @@ The stated service scope is **language pairs worldwide except Nigerian languages
 | --- | --- |
 | Explain the offering quickly | A visitor can identify translation scouting, translation, localization, and review from the first screen and services section. |
 | Set accurate expectations | The Nigerian-language exception is visible in the hero and FAQ; specialist/certified work is qualified. |
-| Generate relevant inquiries | Visitors provide their language pair, service, field, project details, and optional size/deadline. The email draft includes these fields, with a copy-to-webmail fallback. |
+| Prepare useful project briefs | Visitors can organize their language pair, service, field, project details, and optional size/deadline, then copy the brief locally. No inquiry is sent. |
 | Build trust without invented proof | No unverified client logos, testimonials, metrics, completed case studies, or certification claims. Example project types are labeled as examples. |
 | Feel premium on modern phones | Layout, controls, and glass layers remain legible and usable on narrow mobile screens. |
 
@@ -26,7 +26,7 @@ The stated service scope is **language pairs worldwide except Nigerian languages
 - Individuals or organizations with documents in legal, health, finance, education, technical, creative, and other fields.
 - Teams looking for help scouting suitable language professionals for a particular brief.
 
-**Primary visitor task:** Understand whether the offering fits, then describe a project.  
+**Primary visitor task:** Understand whether the offering fits, then prepare a project brief to keep.
 **Secondary visitor task:** Explore services, fields, example project types, process, and common questions.
 
 ## 4. Positioning and messaging
@@ -49,7 +49,7 @@ Single-page site with anchor navigation:
 5. **Process:** Share a brief → assess fit → agree scope and proceed.
 6. **About:** Brand philosophy and approach, not a fictional founder biography.
 7. **FAQ:** Coverage, specialist work, certified work, and getting started.
-8. **Project brief:** Name, email, source/target languages, service, field, optional word count and deadline, and project details. Email-draft and copy actions.
+8. **Project brief:** Source/target languages, service, field, optional word count and deadline, and project details. A local copy action reveals the prepared text for manual selection if clipboard access fails.
 9. **Footer:** Navigation, brand, copyright.
 
 ## 6. Functional requirements
@@ -58,13 +58,13 @@ Single-page site with anchor navigation:
 | --- | --- | --- | --- |
 | F-01 | Navigation anchors move to the relevant section. | Must | Implemented. |
 | F-02 | Mobile menu opens, closes, and closes on selection, outside click, or Escape. | Must | Implemented with `aria-expanded`. |
-| F-03 | Form validates required fields and email format. | Must | Native HTML validation implemented. |
-| F-04 | Form builds a readable project brief including language pair, service, field, optional size/deadline, and details. | Must | Implemented. |
-| F-05 | Inquiry mechanism must not claim to send data automatically. | Must | Form states it opens an email draft, which the visitor must send; direct email links provide a fallback. |
-| F-06 | Form opens an email draft addressed to the owner's public inbox with prefilled subject and body. | Must for launch | `CONTACT_EMAIL` is set to `annabethabadam@gmail.com` in `script.js`. Mailto depends on the visitor's email app. |
+| F-03 | Brief builder validates required language, service, and project-detail fields. | Must | Native HTML validation implemented. |
+| F-04 | Builder creates a readable brief including language pair, service, field, optional size/deadline, and details. | Must | Implemented. |
+| F-05 | The site must not imply it sends an inquiry. | Must | Form and copy explicitly say nothing is submitted or stored. |
+| F-06 | Owner's contact address must not appear in current published page or JavaScript. | Must | Removed; direct contact is intentionally unavailable until a private channel exists. |
 | F-07 | FAQ answers can expand/collapse without JavaScript. | Should | Implemented with native `details`. |
 | F-08 | Site runs without third-party scripts, fonts, APIs, or a build step. | Should | Implemented as static HTML/CSS/JS. |
-| F-09 | Visitors without a configured email app can copy the completed brief for webmail. | Must | Copy action uses the Clipboard API with a fallback and the same required-field validation. |
+| F-09 | Visitors can copy the brief; if clipboard access is denied, they can manually select it. | Must | Generated brief stays visible in a read-only text area. |
 
 ## 7. Visual and interaction requirements
 
@@ -82,17 +82,17 @@ Single-page site with anchor navigation:
 - “Every field” describes the breadth of inquiries welcomed, not automatic authorization for regulated or certified work. Specific specialist or certified requirements are confirmed before accepting a project.
 - Do not invent clients, portfolio outcomes, reviews, prices, guarantees, credentials, or team details.
 - Do not include real customer documents or sensitive project examples without permission.
-- The site does not transmit form data to a server or store submissions. Submitting the brief opens a draft in the visitor's configured email app; the visitor must send it. If their device has no configured email app, they can copy the completed brief for webmail or use the visible email link. Clipboard access may be blocked by browser permissions.
+- The site does not transmit form data to a server or store submissions. Preparing a brief displays it locally and attempts to copy it; if clipboard access is blocked, the visitor can select and copy the displayed text. This is **not** a contact form.
 
 ## 9. Launch dependencies and open decisions
 
-1. **Public inquiry email — configured.** The owner supplied `annabethabadam@gmail.com`. Test the project brief on a real device with an email app configured, and confirm that the recipient, subject, and body populate correctly. Email is not sent automatically.
+1. **Private contact channel — not configured.** The owner requested removal of their address from published website code. To receive inquiries without exposing it, choose a server-side form provider and configure its credentials and destination privately in the hosting environment. Add spam protection, validation, consent/privacy copy, and delivery tests before claiming inquiries work.
 2. Confirm the final wording for the Nigerian-language exclusion and whether any other language restrictions apply.
 3. Confirm real business contact details, location, social links, and any required legal/privacy pages before adding them.
 4. Confirm whether certified/sworn translation is actually available and where; keep the current conditional FAQ until verified.
 5. Replace illustrative example project types with permissioned case studies only if genuine work and outcomes can be shared.
-6. Decide whether to add a production form service/backend instead of `mailto:` for reliable delivery and spam protection. If so, add privacy disclosures and data-handling requirements.
-7. Import the GitHub repository into Vercel, merge the site branch to the production branch (`main`) when approved, and verify the resulting deployment URL. A custom domain, analytics (if desired), and an original social-share image can follow.
+6. If direct inquiries are wanted, implement a server-side form delivery service with a private destination and spam protection; update privacy disclosures and data-handling requirements.
+7. Deploy the approved site revision to Vercel and verify the resulting URL. A custom domain, analytics (if desired), and an original social-share image can follow. Do not claim the brief builder receives inquiries.
 
 ## 10. Acceptance criteria
 
@@ -103,9 +103,9 @@ Single-page site with anchor navigation:
 - [x] Glass layers are readable, with browser blur fallback via translucent backgrounds.
 - [x] Mobile navigation and form interactions work without a framework.
 - [x] No fabricated credentials or completed-client case studies are presented.
-- [x] Public contact address configured in the email-draft flow and visible as a direct link.
-- [x] Project brief includes service, optional word count and deadline, and a copy-to-webmail fallback.
-- [ ] Email-draft flow tested on a real device with an email app configured before announcing the site as ready to receive inquiries.
+- [x] Owner's contact address removed from current page, JavaScript, documentation, and tests.
+- [x] Project brief includes service, optional word count and deadline, with a copy and manual-select fallback.
+- [ ] Private contact channel implemented and tested before announcing that inquiries can be received.
 
 ## 11. Technical notes
 

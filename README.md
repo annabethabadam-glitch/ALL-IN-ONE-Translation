@@ -1,18 +1,54 @@
 # ALL IN ONE Translation
 
-A responsive, iPhone-inspired glassmorphism portfolio website for translation scouting and language services. Built with plain HTML, CSS, and JavaScript; no build step or dependencies.
+A five-page translation portfolio website with an editable content backend and iPhone-inspired glassmorphism. No frontend build step or npm packages are required.
 
-## Preview
+## Public pages
+
+- `/` — Services (entry page)
+- `/portfolio` — Portfolio
+- `/fields` — Fields
+- `/projects` — Projects & Reviews
+- `/about` — About
+
+The separate `/admin` page is a password-protected content editor, not a sixth public portfolio page. Initial content lives in `content/site.json`. Illustrative entries are labeled; reviews are empty until real, permissioned feedback is added.
+
+## Local preview
 
 ```sh
-python3 -m http.server 8000 --bind 0.0.0.0
+node server.js
 ```
 
-Open `http://localhost:8000` locally or use the live preview. The product requirements and launch checklist are in [PRD.md](PRD.md).
+Open `http://localhost:8000`. The public API uses the bundled JSON when no GitHub token is configured. The admin editor is unavailable until the private environment variables below are set.
 
-## Project brief and before launch
+## Configure the backend privately
 
-The brief builder collects the language pair, service, field, and project details, with optional word count and deadline. It prepares a copyable brief locally in the browser. **It does not send an inquiry or store any submission.** The owner's contact address has been removed from the page and published source code. A private contact method or server-side form delivery service must be configured before the site can receive inquiries. See [PRD.md](PRD.md#9-launch-dependencies-and-open-decisions) for launch decisions.
+Set these **server-side** variables in Vercel Project Settings → Environment Variables for production. Do not commit their values or paste them into chat:
+
+- `ADMIN_PASSWORD_HASH` — salted scrypt hash of your admin password.
+- `SESSION_SECRET` — random string of at least 32 characters for signed login cookies.
+- `GITHUB_CONTENT_TOKEN` — fine-grained GitHub token limited to `annabethabadam-glitch/ALL-IN-ONE-Translation` with **Contents: Read and write**. The backend uses it to read/write `content/site.json` on `main`.
+
+Generate a password hash locally without putting your password in shell history:
+
+```sh
+read -srp 'Choose an admin password: ' ADMIN_PASS; echo
+printf '%s' "$ADMIN_PASS" | node scripts/hash-password.js
+unset ADMIN_PASS
+```
+
+Generate a session secret with `openssl rand -hex 32`. Put the hash, secret, and GitHub token into Vercel's encrypted environment settings; redeploy after adding them. To test the editor locally, export these variables in your terminal before running `node server.js`. Do **not** put real values in `.env.example`.
+
+The editor uses a signed HttpOnly cookie and server-side validation. Login attempt limiting in serverless memory is not durable; add Vercel WAF/rate limiting to `/api/admin/*` for production. The GitHub token must be allowed to commit to `main` (check branch protection). Updates to the content file are committed by the backend and read on the next public page load. Keep the token private and rotate it if exposed.
+
+## Vercel deployment
+
+An empty Vercel project called **all-in-one-translation** has been created. In its **Settings → Git**, install/authorize Vercel's GitHub integration for this repository and connect the existing project. The previous Git-linked deployment attempt was rejected because that integration was missing. Use the **Other** framework preset, root `./`, no build command, and deploy `main`. Do not create a duplicate project. `vercel.json` provides clean URLs and basic headers.
+
+Then add the three private environment variables above and redeploy. Check all five pages, `/api/content`, login/logout, and publishing a harmless edit in the admin dashboard. The backend will return a configuration error until those variables are set.
+
+## Project briefs and privacy
+
+The brief builder on Services prepares and copies text **locally**; it does not send or store an inquiry. No owner email address appears in the current website source. Older public Git commits may still contain previously published content. A private contact backend is a separate future feature.
 
 ## Tests
 
@@ -20,15 +56,4 @@ The brief builder collects the language pair, service, field, and project detail
 node --test tests/*.test.js
 ```
 
-These run with Node's built-in test runner; no packages need installing.
-
-## Deploy to Vercel
-
-This is a static website: there is no framework or build step. The repository includes `vercel.json` for clean URLs and basic response headers.
-
-1. An empty Vercel project named **all-in-one-translation** has been created. In its **Settings → Git**, install/authorize Vercel's GitHub integration for `annabethabadam-glitch/ALL-IN-ONE-Translation` and connect that repository to the existing project. Do not create a duplicate project.
-2. Use **Other** as the framework preset, root directory `./`, and leave the build command and output directory at their default/empty values. Deploy the `main` branch.
-3. Make sure approved changes are merged into the production branch (`main`). Once Git integration is enabled, subsequent pushes to `main` should trigger production deployments.
-4. Open the Vercel URL and test navigation, mobile layout, and the brief builder's copy and manual-select states. For a custom domain, add it in Vercel project settings.
-
-Deploying to Vercel does not make the brief builder a submission form. Server-side delivery needs a separate configured service and privacy review.
+See [PRD.md](PRD.md) for product requirements and launch criteria.

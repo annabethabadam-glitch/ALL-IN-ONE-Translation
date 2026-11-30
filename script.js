@@ -66,7 +66,7 @@ async function copyText(text) {
   if (!success) throw new Error('Copy is unavailable');
 }
 
-briefForm.addEventListener('submit', async event => {
+if (briefForm) briefForm.addEventListener('submit', async event => {
   event.preventDefault();
   if (!briefForm.reportValidity()) return;
 

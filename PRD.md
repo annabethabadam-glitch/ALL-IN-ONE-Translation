@@ -1,112 +1,91 @@
 # Product Requirements Document — ALL IN ONE Translation
 
-**Version:** 1.0  
-**Status:** Portfolio and local brief builder implemented; direct inquiries pending a private contact channel
+**Version:** 2.0
+**Status:** Five-page website and backend editor implemented in code; production credentials and Vercel deployment pending
 **Date:** 2026-11-30
 
 ## 1. Product overview
 
-ALL IN ONE Translation is a responsive portfolio website for a translation-scouting and language-services offering. It presents one approachable place to explore the service, communicates the breadth of supported work, and helps visitors prepare a useful project brief. Direct inquiries are not active until a private contact channel is configured.
+ALL IN ONE Translation is a five-page public portfolio website for translation scouting and language services across fields and global language pairs, **excluding Nigerian languages**. A separate password-protected admin area lets the owner edit services, portfolio entries, fields, projects, reviews, and About copy without editing HTML. The public website remains honest about illustrative examples and does not invent client work or feedback.
 
-The stated service scope is **language pairs worldwide except Nigerian languages** and **translation-related work across every field**. The site should communicate this clearly without implying that every individual language pair, specialist, certification, or deadline is guaranteed before a brief is reviewed.
+## 2. Goals
 
-## 2. Goals and success measures
+- Explain the services and breadth of fields in a clear, premium iPhone-inspired glassmorphism design.
+- Give portfolio examples and project stories their own space without presenting examples as completed client work.
+- Publish only genuine client reviews shared with permission.
+- Let the owner manage content through a private editor backed by a GitHub content file.
+- Avoid displaying the owner's contact address or implying that a local project brief is submitted.
 
-| Goal | Measure |
-| --- | --- |
-| Explain the offering quickly | A visitor can identify translation scouting, translation, localization, and review from the first screen and services section. |
-| Set accurate expectations | The Nigerian-language exception is visible in the hero and FAQ; specialist/certified work is qualified. |
-| Prepare useful project briefs | Visitors can organize their language pair, service, field, project details, and optional size/deadline, then copy the brief locally. No inquiry is sent. |
-| Build trust without invented proof | No unverified client logos, testimonials, metrics, completed case studies, or certification claims. Example project types are labeled as examples. |
-| Feel premium on modern phones | Layout, controls, and glass layers remain legible and usable on narrow mobile screens. |
+## 3. Information architecture
 
-## 3. Audience
+Exactly **five public pages** (the Services page is the entry page; no separate Home page):
 
-- Businesses entering new markets with product, web, or marketing content.
-- Individuals or organizations with documents in legal, health, finance, education, technical, creative, and other fields.
-- Teams looking for help scouting suitable language professionals for a particular brief.
+| Page | Path | Purpose |
+| --- | --- | --- |
+| Services | `/` (`index.html`) | Brand introduction, editable services, process, local brief builder. |
+| Portfolio | `/portfolio` | Editable portfolio entries; illustrative examples labeled clearly. |
+| Fields | `/fields` | Editable subject areas and specialist-work qualification. |
+| Projects & Reviews | `/projects` | Editable projects and permissioned client reviews. Empty reviews state until genuine feedback is added. |
+| About | `/about` | Editable brand story and static FAQs clarifying scope and availability. |
 
-**Primary visitor task:** Understand whether the offering fits, then prepare a project brief to keep.
-**Secondary visitor task:** Explore services, fields, example project types, process, and common questions.
+The separate `/admin` editor is an operational tool, **not** counted as a public portfolio page.
 
-## 4. Positioning and messaging
+## 4. Content model
 
-- **Brand:** ALL IN ONE Translation
-- **Hero message:** “Your words, everywhere.”
-- **Supporting promise:** Translation scouting and language support shaped around the brief, field, audience, and goals.
-- **Scope language:** “Global language pairs*” with an adjacent “*Excluding Nigerian languages” note. FAQ repeats the restriction plainly.
-- **Tone:** Clear, warm, thoughtful, confident but not overclaiming.
-- **Avoid:** “Guaranteed,” “certified” as a blanket promise, fabricated client history, unsupported turnaround times, and vague claims of professional accreditations.
+`content/site.json` provides the initial public content and a static fallback. The public website fetches `/api/content` for the latest GitHub-backed data when available. All user-authored strings are rendered as text, not HTML.
 
-## 5. Information architecture
+- `services`: title, description.
+- `portfolio`: category, title, description, label (for example, “Illustrative example”).
+- `fields`: title, description.
+- `projects`: title, description, label (for example, “Example brief”).
+- `reviews`: name, role, quote. Initially empty; never seed fake reviews.
+- `about`: heading and body.
 
-Single-page site with anchor navigation:
+Each list item has a stable ID. API validation limits field lengths, list sizes, duplicate IDs, and malformed content. The editor can add, update, and remove entries in each list and edit About copy.
 
-1. **Hero:** Positioning, primary CTA, immediate scope clarification, decorative translation-inspired glass composition.
-2. **Services:** Translation scouting, translation, localization, review and refinement.
-3. **Fields:** Representative industries; note that specialist and regulated requirements are assessed per project.
-4. **Example project types:** Digital/product, documents/detail, and brand/story. Explicitly not presented as completed client work.
-5. **Process:** Share a brief → assess fit → agree scope and proceed.
-6. **About:** Brand philosophy and approach, not a fictional founder biography.
-7. **FAQ:** Coverage, specialist work, certified work, and getting started.
-8. **Project brief:** Source/target languages, service, field, optional word count and deadline, and project details. A local copy action reveals the prepared text for manual selection if clipboard access fails.
-9. **Footer:** Navigation, brand, copyright.
+## 5. Admin and backend requirements
 
-## 6. Functional requirements
+| ID | Requirement | Status |
+| --- | --- | --- |
+| B-01 | Password-gated editor for all six content sections. | Built in `/admin.html` and `admin.js`. |
+| B-02 | Server-side verification of a salted scrypt password hash; never send secrets to browser. | Built; requires private environment variables. |
+| B-03 | Signed, HttpOnly, SameSite=Strict session cookie with expiry; same-origin check on mutations. | Built. |
+| B-04 | Read current content from GitHub and write validated updates to `content/site.json` on `main`. | Built; requires a repository-scoped token with Contents read/write. |
+| B-05 | Public pages read fresh content from the backend and fall back to bundled JSON when backend is unavailable. | Built. |
+| B-06 | No secret values in the repository, public JavaScript, or chat. | Built with environment-variable configuration. |
+| B-07 | No owner email address in current public website files. | Built. Older Git history may still contain previously published content. |
 
-| ID | Requirement | Priority | Implementation |
-| --- | --- | --- | --- |
-| F-01 | Navigation anchors move to the relevant section. | Must | Implemented. |
-| F-02 | Mobile menu opens, closes, and closes on selection, outside click, or Escape. | Must | Implemented with `aria-expanded`. |
-| F-03 | Brief builder validates required language, service, and project-detail fields. | Must | Native HTML validation implemented. |
-| F-04 | Builder creates a readable brief including language pair, service, field, optional size/deadline, and details. | Must | Implemented. |
-| F-05 | The site must not imply it sends an inquiry. | Must | Form and copy explicitly say nothing is submitted or stored. |
-| F-06 | Owner's contact address must not appear in current published page or JavaScript. | Must | Removed; direct contact is intentionally unavailable until a private channel exists. |
-| F-07 | FAQ answers can expand/collapse without JavaScript. | Should | Implemented with native `details`. |
-| F-08 | Site runs without third-party scripts, fonts, APIs, or a build step. | Should | Implemented as static HTML/CSS/JS. |
-| F-09 | Visitors can copy the brief; if clipboard access is denied, they can manually select it. | Must | Generated brief stays visible in a read-only text area. |
+**Security and operations:** Login attempt limiting is in-memory and is not a durable global rate limit across serverless instances. Enable Vercel WAF/rate limiting for `/api/admin/*` before broad public launch. The editor is marked `noindex`, but indexing controls are not authentication. Keep the GitHub token scoped to this one repository and rotate it if exposed. The runtime writes commits directly to `main`; branch protection must permit the token to update the content file.
 
-## 7. Visual and interaction requirements
+## 6. Public experience requirements
 
-- **Direction:** Contemporary iPhone-inspired *Liquid Glass / glassmorphism* rather than a literal Apple UI copy. Use translucent surfaces, background blur, delicate inner highlights, soft borders, layered depth, luminous violet/lilac ambient gradients, and restrained rounded geometry.
-- **Palette:** Pale off-white canvas, dark ink text, violet accents, and a darker contrast section for the fields and contact areas.
-- **Typography:** System UI stack for a crisp native-device feel, large editorial headings, small uppercase section labels, generous spacing.
-- **Hero visual:** A decorative sample translation interface. It must not be mistaken for a working translator.
-- **Motion:** Gentle hover lift only; respect `prefers-reduced-motion`.
-- **Responsive:** Desktop split layouts; stacked layouts on tablets/mobile; form fields stack on narrow screens; no horizontal overflow.
-- **Accessibility:** Semantic landmarks, descriptive headings, visible focus indicators, skip link, labeled form controls, screen-reader status feedback, sufficient contrast, meaningful controls, and hidden decorative art.
+- Five-page navigation works on desktop and mobile; active page is identified.
+- Large editorial type, translucent glass layers, ambient violet/lilac gradients, rounded surfaces, and subtle depth evoke modern iPhone glassmorphism without copying Apple UI.
+- Responsive layouts stack gracefully on smaller screens; visible focus outlines, labels, skip link, semantic landmarks, and reduced-motion support remain in place.
+- Specialist, regulated, or certified requirements are confirmed for each specific project; no blanket guarantee is made.
+- The brief builder produces a local copy and selectable preview. It **does not send or store** visitor submissions. A private contact/delivery service is a separate future feature.
 
-## 8. Content and policy constraints
+## 7. Deployment and launch dependencies
 
-- Exclude Nigerian languages from service scope as requested. Do not imply a particular Nigerian language is supported.
-- “Every field” describes the breadth of inquiries welcomed, not automatic authorization for regulated or certified work. Specific specialist or certified requirements are confirmed before accepting a project.
-- Do not invent clients, portfolio outcomes, reviews, prices, guarantees, credentials, or team details.
-- Do not include real customer documents or sensitive project examples without permission.
-- The site does not transmit form data to a server or store submissions. Preparing a brief displays it locally and attempts to copy it; if clipboard access is blocked, the visitor can select and copy the displayed text. This is **not** a contact form.
+1. An empty Vercel project named `all-in-one-translation` exists. Vercel's GitHub integration was not installed/authorized for this repository when deployment was attempted. Connect the repository in the existing Vercel project's **Settings → Git**, then deploy the latest `main` revision. Do not create a duplicate project.
+2. Set `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`, and `GITHUB_CONTENT_TOKEN` privately in Vercel for production. The editor returns a configuration error until all are present. See README for setup; never paste credentials into chat.
+3. Verify the deployed five pages, fresh `/api/content`, login/logout, authorized saves, and changes appearing on the public site. Verify direct GitHub commits are allowed by branch protection.
+4. Confirm final scope wording and any additional language restrictions. Confirm real client work and permission before replacing illustrative entries or adding reviews.
+5. For actual inquiries, add a private server-side contact mechanism, spam protection, consent/privacy disclosures, and delivery tests. The current brief builder is not an inquiry form.
+6. Consider custom domain, original social image, analytics, and durable admin rate limiting before promotion.
 
-## 9. Launch dependencies and open decisions
+## 8. Acceptance criteria
 
-1. **Private contact channel — not configured.** The owner requested removal of their address from published website code. To receive inquiries without exposing it, choose a server-side form provider and configure its credentials and destination privately in the hosting environment. Add spam protection, validation, consent/privacy copy, and delivery tests before claiming inquiries work.
-2. Confirm the final wording for the Nigerian-language exclusion and whether any other language restrictions apply.
-3. Confirm real business contact details, location, social links, and any required legal/privacy pages before adding them.
-4. Confirm whether certified/sworn translation is actually available and where; keep the current conditional FAQ until verified.
-5. Replace illustrative example project types with permissioned case studies only if genuine work and outcomes can be shared.
-6. If direct inquiries are wanted, implement a server-side form delivery service with a private destination and spam protection; update privacy disclosures and data-handling requirements.
-7. An empty Vercel project exists for this site, but deployment is blocked until Vercel's GitHub integration is installed/authorized for the repository and connected to that project. Then deploy `main` and verify the resulting URL. A custom domain, analytics (if desired), and an original social-share image can follow. Do not claim the brief builder receives inquiries.
+- [x] Exactly five public pages and a separate admin page.
+- [x] Services, portfolio, fields, projects, reviews, and About have editable content models.
+- [x] No fabricated reviews or completed-client claims.
+- [x] Backend routes require authentication for writes and validate content.
+- [x] Current site source contains no owner email address.
+- [x] Node tests and local preview routes pass.
+- [ ] Production environment variables configured privately.
+- [ ] Vercel Git integration connected and deployment verified.
+- [ ] Owner tests editing and publishing from the admin dashboard.
 
-## 10. Acceptance criteria
+## 9. Technical notes
 
-- [x] Website name appears as ALL IN ONE Translation.
-- [x] Translation scouting and related services are easy to find.
-- [x] Broad field coverage and Nigerian-language exclusion are explicit.
-- [x] Desktop, tablet, and phone layouts are accounted for.
-- [x] Glass layers are readable, with browser blur fallback via translucent backgrounds.
-- [x] Mobile navigation and form interactions work without a framework.
-- [x] No fabricated credentials or completed-client case studies are presented.
-- [x] Owner's contact address removed from current page, JavaScript, documentation, and tests.
-- [x] Project brief includes service, optional word count and deadline, with a copy and manual-select fallback.
-- [ ] Private contact channel implemented and tested before announcing that inquiries can be received.
-
-## 11. Technical notes
-
-The deliverable consists of `index.html`, `styles.css`, `script.js`, `favicon.svg`, `vercel.json`, and the Node tests in `tests/`. Run a static web server from the repository root (for example, `python3 -m http.server 8000 --bind 0.0.0.0`). No installation is required. Run checks with `node --test tests/*.test.js`. Vercel can import the GitHub repository as an **Other** static project without a build step. Browser support targets current Safari, Chrome, Firefox, and Edge; `backdrop-filter` is enhanced progressively.
+The site is dependency-free HTML/CSS/JavaScript with Node API functions under `api/`, shared validation/authentication under `lib/`, and a local preview server (`node server.js`). Vercel serves the static pages and API functions. Run `node --test tests/*.test.js` for automated checks. `vercel.json` contains clean URL and basic response-header settings.

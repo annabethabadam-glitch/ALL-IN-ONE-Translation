@@ -1,0 +1,27 @@
+{
+  "services": [
+    {"id":"scouting","title":"Translation scouting","description":"Find suitable language expertise for your subject, audience, and project requirements."},
+    {"id":"translation","title":"Translation","description":"Carry the meaning, intent, and detail of your content into another language."},
+    {"id":"localization","title":"Localization","description":"Adapt digital experiences and messages so they feel natural in a new market."},
+    {"id":"review","title":"Review & refinement","description":"Give language, terminology, and tone a considered second look."}
+  ],
+  "portfolio": [
+    {"id":"product","category":"Digital & product","title":"A product that feels local","description":"Interfaces, websites, and product content shaped for a new audience.","label":"Illustrative example"},
+    {"id":"documents","category":"Documents & detail","title":"Details that stay clear","description":"Complex documents where terminology and context matter.","label":"Illustrative example"},
+    {"id":"story","category":"Brand & story","title":"A voice that travels","description":"Creative work that keeps the feeling, not just the phrasing.","label":"Illustrative example"}
+  ],
+  "fields": [
+    {"id":"business","title":"Business & finance","description":"Reports, proposals, communications, and commercial content."},
+    {"id":"legal","title":"Legal & policy","description":"Documents with precise terminology and specific requirements."},
+    {"id":"health","title":"Health & life sciences","description":"Subject-aware content with careful attention to meaning."},
+    {"id":"technology","title":"Technology & product","description":"Interfaces, technical content, software, and product copy."},
+    {"id":"creative","title":"Marketing & creative","description":"Campaigns, brand language, and stories for new audiences."},
+    {"id":"education","title":"Education & research","description":"Learning materials, academic content, and research communication."}
+  ],
+  "projects": [
+    {"id":"launch","title":"A multilingual product launch","description":"A possible brief: adapt a product experience and launch messaging for a new audience.","label":"Example brief"},
+    {"id":"documents-project","title":"A specialist document set","description":"A possible brief: scope language support for detailed documents with field-specific terminology.","label":"Example brief"}
+  ],
+  "reviews": [],
+  "about": {"heading":"A world of words. One thoughtful place to start.","body":"ALL IN ONE Translation brings translation scouting and language services together around your brief, your audience, and your goals. Communicating across languages should feel more connected, not more complicated."}
+}

@@ -1,6 +1,4 @@
-// A mailto draft is prepared locally in the visitor's email app; nothing is sent automatically.
-const CONTACT_EMAIL = 'annabethabadam@gmail.com';
-
+// This site prepares a project brief locally. It does not send or store submissions.
 const menuToggle = document.querySelector('.menu-toggle');
 const mobileMenu = document.querySelector('.mobile-nav');
 
@@ -27,9 +25,10 @@ document.addEventListener('click', event => {
 
 document.querySelector('#year').textContent = new Date().getFullYear();
 
-const inquiryForm = document.querySelector('#inquiry-form');
+const briefForm = document.querySelector('#inquiry-form');
 const formStatus = document.querySelector('#form-status');
-const copyBriefButton = document.querySelector('#copy-brief');
+const briefPreview = document.querySelector('#brief-preview');
+const briefOutput = document.querySelector('#brief-output');
 
 function value(data, key) {
   return String(data.get(key) || '').trim();
@@ -37,8 +36,8 @@ function value(data, key) {
 
 function buildBrief(data) {
   return [
-    `Name: ${value(data, 'name')}`,
-    `Email: ${value(data, 'email')}`,
+    'Translation project brief',
+    '',
     `From language: ${value(data, 'source')}`,
     `To language: ${value(data, 'target')}`,
     `Service: ${value(data, 'service')}`,
@@ -51,11 +50,6 @@ function buildBrief(data) {
   ].join('\n');
 }
 
-function briefSubject(data) {
-  return `Translation inquiry: ${value(data, 'source')} to ${value(data, 'target')}`;
-}
-
-// Clipboard permission is not always available, so retain a legacy fallback.
 async function copyText(text) {
   if (navigator.clipboard && window.isSecureContext) {
     await navigator.clipboard.writeText(text);
@@ -72,29 +66,18 @@ async function copyText(text) {
   if (!success) throw new Error('Copy is unavailable');
 }
 
-function validData() {
-  if (!inquiryForm.reportValidity()) return null;
-  return new FormData(inquiryForm);
-}
-
-inquiryForm.addEventListener('submit', event => {
+briefForm.addEventListener('submit', async event => {
   event.preventDefault();
-  const data = validData();
-  if (!data) return;
-  const subject = briefSubject(data);
-  const body = buildBrief(data);
-  window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  formStatus.textContent = 'If your email app opened, review and send the draft. If not, use Copy brief and email us at the address beside this form.';
-});
+  if (!briefForm.reportValidity()) return;
 
-copyBriefButton.addEventListener('click', async () => {
-  const data = validData();
-  if (!data) return;
-  const brief = `${briefSubject(data)}\n\n${buildBrief(data)}`;
+  const brief = buildBrief(new FormData(briefForm));
+  briefOutput.value = brief;
+  briefPreview.hidden = false;
+
   try {
     await copyText(brief);
-    formStatus.textContent = 'Brief copied. Paste it into an email to annabethabadam@gmail.com and send it from your email app.';
+    formStatus.textContent = 'Your brief is ready and copied. Keep it for when direct inquiries become available.';
   } catch (error) {
-    formStatus.textContent = 'Copying was blocked by your browser. Please copy your details from the form and email us directly.';
+    formStatus.textContent = 'Your brief is ready below. Select and copy it to keep for later.';
   }
 });

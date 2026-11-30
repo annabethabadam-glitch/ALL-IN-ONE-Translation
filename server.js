@@ -5,6 +5,7 @@ const path = require('node:path');
 const routes = {
   '/api/content': require('./api/content'),
   '/api/admin/login': require('./api/admin/login'),
+  '/api/admin/status': require('./api/admin/status'),
   '/api/admin/content': require('./api/admin/content'),
   '/api/admin/logout': require('./api/admin/logout')
 };

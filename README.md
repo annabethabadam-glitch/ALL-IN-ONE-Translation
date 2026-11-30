@@ -32,7 +32,9 @@ Set these **server-side** variables in Vercel Project Settings → Environment V
 - `SESSION_SECRET` — random string of at least 32 characters for signed login cookies.
 - `GITHUB_CONTENT_TOKEN` — fine-grained GitHub token limited to `annabethabadam-glitch/ALL-IN-ONE-Translation` with **Contents: Read and write**. The backend uses it to read/write `content/site.json` on `main`.
 
-Generate a password hash locally without putting your password in shell history:
+**Easiest private setup:** Open `/admin` on a secure browser connection. The setup screen lets you choose a password on your own device and generates `ADMIN_PASSWORD_HASH` and `SESSION_SECRET` locally using Web Crypto. The password is not sent or saved. Copy those two generated values into the matching Vercel environment variables, create `GITHUB_CONTENT_TOKEN` in GitHub with the permission above, add that token to Vercel, then redeploy. Never paste the values into chat. The editor's **Check again** button confirms when all three settings are present.
+
+Alternatively, generate a scrypt password hash in your terminal without putting your password in shell history:
 
 ```sh
 read -srp 'Choose an admin password: ' ADMIN_PASS; echo
@@ -40,9 +42,11 @@ printf '%s' "$ADMIN_PASS" | node scripts/hash-password.js
 unset ADMIN_PASS
 ```
 
-Generate a session secret with `openssl rand -hex 32`. Put the hash, secret, and GitHub token into Vercel's encrypted environment settings; redeploy after adding them. To test the editor locally, export these variables in your terminal before running `node server.js`. Do **not** put real values in `.env.example`.
+Generate a session secret with `openssl rand -hex 32`. To test the editor locally, export these variables in your terminal before running `node server.js`. Do **not** put real values in `.env.example`.
 
-The editor uses a signed HttpOnly cookie and server-side validation. Login attempt limiting in serverless memory is not durable; add Vercel WAF/rate limiting to `/api/admin/*` for production. The GitHub token must be allowed to commit to `main` (check branch protection). Updates to the content file are committed by the backend and read on the next public page load. Keep the token private and rotate it if exposed.
+The editor uses a signed HttpOnly cookie and server-side validation. Changes are **automatically saved as an unpublished draft in this browser tab** (session storage), with a restore/discard prompt after refresh. Only **Publish changes** writes to GitHub; signing out with an unpublished draft asks for confirmation. The admin interface has gentle transitions that respect reduced-motion settings.
+
+Login attempt limiting in serverless memory is not durable; add Vercel WAF/rate limiting to `/api/admin/*` for production. The GitHub token must be allowed to commit to `main` (check branch protection). Updates to the content file are committed by the backend and read on the next public page load. Keep the token private and rotate it if exposed.
 
 ## Vercel deployment
 

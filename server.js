@@ -8,7 +8,7 @@ const routes = {
   '/api/admin/content': require('./api/admin/content'),
   '/api/admin/logout': require('./api/admin/logout')
 };
-const staticFiles = new Set(['index.html','portfolio.html','fields.html','projects.html','about.html','admin.html','styles.css','pages.css','admin.css','script.js','site.js','admin.js','favicon.svg','content/site.json']);
+const staticFiles = new Set(['index.html','portfolio.html','fields.html','projects.html','about.html','admin.html','styles.css','pages.css','admin.css','theme.css','script.js','site.js','admin.js','theme.js','favicon.svg','content/site.json']);
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json' };
 
 http.createServer(async (req, res) => {

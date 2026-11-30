@@ -1,6 +1,6 @@
 # Product Requirements Document — ALL IN ONE Translation
 
-**Version:** 2.0
+**Version:** 2.1
 **Status:** Five-page website and backend editor implemented in code; production credentials and Vercel deployment pending
 **Date:** 2026-11-30
 
@@ -62,6 +62,7 @@ Each list item has a stable ID. API validation limits field lengths, list sizes,
 - Five-page navigation works on desktop and mobile; active page is identified.
 - Large editorial type, translucent glass layers, ambient violet/lilac gradients, rounded surfaces, and subtle depth evoke modern iPhone glassmorphism without copying Apple UI.
 - Responsive layouts stack gracefully on smaller screens; visible focus outlines, labels, skip link, semantic landmarks, and reduced-motion support remain in place.
+- A header toggle switches between light and dark glass palettes across all five pages and the admin editor. The initial setting follows the device preference; manual selection persists locally across pages and updates the browser theme color.
 - Specialist, regulated, or certified requirements are confirmed for each specific project; no blanket guarantee is made.
 - The brief builder produces a local copy and selectable preview. It **does not send or store** visitor submissions. A private contact/delivery service is a separate future feature.
 
@@ -82,6 +83,7 @@ Each list item has a stable ID. API validation limits field lengths, list sizes,
 - [x] Backend routes require authentication for writes and validate content.
 - [x] Current site source contains no owner email address.
 - [x] Node tests and local preview routes pass.
+- [x] Light/dark theme toggle follows system preference, persists a manual choice, and is available on public and admin pages.
 - [ ] Production environment variables configured privately.
 - [ ] Vercel Git integration connected and deployment verified.
 - [ ] Owner tests editing and publishing from the admin dashboard.

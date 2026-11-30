@@ -6,7 +6,7 @@ const crypto = require('node:crypto');
 const { verifyPassword } = require('../lib/http');
 
 const code = fs.readFileSync('admin.js', 'utf8');
-function admin() {
+function admin(fetchImpl = async () => ({ ok: true, json: async () => ({ ready: false }) })) {
   const elements = new Map();
   const timers = [];
   const storage = new Map();
@@ -34,7 +34,7 @@ function admin() {
   };
   const context = vm.createContext({
     document, sessionStorage, crypto: crypto.webcrypto, TextEncoder, window: { confirm: () => true },
-    fetch: async () => ({ ok: true, json: async () => ({ ready: false }) }),
+    fetch: fetchImpl,
     setTimeout: callback => { timers.push(callback); return timers.length; }, clearTimeout() {}, Date
   });
   vm.runInContext(code, context);
@@ -106,15 +106,34 @@ test('private browser generator creates a hash the server can verify', async () 
   assert.equal(element('#setup-password').value, '');
   assert.equal(element('#setup-confirm').value, '');
   assert.equal(element('#setup-values').hidden, false);
+  process.env.ADMIN_EMAIL = 'owner@example.test';
   process.env.ADMIN_PASSWORD_HASH = hash;
   process.env.SESSION_SECRET = secret;
   process.env.GITHUB_CONTENT_TOKEN = 'test-only-placeholder';
   try { assert.equal(verifyPassword('a-private-test-password'), true); }
   finally {
+    delete process.env.ADMIN_EMAIL;
     delete process.env.ADMIN_PASSWORD_HASH;
     delete process.env.SESSION_SECRET;
     delete process.env.GITHUB_CONTENT_TOKEN;
   }
+});
+
+test('sign-in submits both fields without saving either in tab storage', async () => {
+  const requests = [];
+  const fixture = JSON.parse(fs.readFileSync('content/site.json', 'utf8'));
+  const { element, storage } = admin(async (url, options) => {
+    requests.push({ url, options });
+    return { ok: true, json: async () => url === 'api/admin/content' ? fixture : { ready: false, ok: true } };
+  });
+  element('#admin-email').value = 'owner@example.test';
+  element('#admin-password').value = 'a-private-test-password';
+  await element('#login-form').handlers.submit({ preventDefault() {}, currentTarget: { querySelector: () => ({ disabled: false }) } });
+  const loginRequest = requests.find(request => request.url === 'api/admin/login');
+  assert.deepEqual(JSON.parse(loginRequest.options.body), { email: 'owner@example.test', password: 'a-private-test-password' });
+  assert.equal(element('#admin-email').value, '');
+  assert.equal(element('#admin-password').value, '');
+  assert.equal(storage.size, 0);
 });
 
 test('unconfigured admin displays setup instead of a misleading login form', async () => {

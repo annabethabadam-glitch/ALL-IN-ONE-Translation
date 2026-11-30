@@ -28,11 +28,12 @@ Open `http://localhost:8000`. The public API uses the bundled JSON when no GitHu
 
 Set these **server-side** variables in Vercel Project Settings → Environment Variables for production. Do not commit their values or paste them into chat:
 
-- `ADMIN_PASSWORD_HASH` — salted scrypt hash of your admin password.
+- `ADMIN_EMAIL` — the private sign-in address; set it in Vercel only, never in website source. It is not used as a public inquiry contact.
+- `ADMIN_PASSWORD_HASH` — salted PBKDF2 or scrypt hash of a new, unique admin password (12+ characters). Do not reuse a password shared in chat.
 - `SESSION_SECRET` — random string of at least 32 characters for signed login cookies.
 - `GITHUB_CONTENT_TOKEN` — fine-grained GitHub token limited to `annabethabadam-glitch/ALL-IN-ONE-Translation` with **Contents: Read and write**. The backend uses it to read/write `content/site.json` on `main`.
 
-**Easiest private setup:** Open `/admin` on a secure browser connection. The setup screen lets you choose a password on your own device and generates `ADMIN_PASSWORD_HASH` and `SESSION_SECRET` locally using Web Crypto. The password is not sent or saved. Copy those two generated values into the matching Vercel environment variables, create `GITHUB_CONTENT_TOKEN` in GitHub with the permission above, add that token to Vercel, then redeploy. Never paste the values into chat. The editor's **Check again** button confirms when all three settings are present.
+**Easiest private setup:** Open `/admin` on a secure browser connection. Set `ADMIN_EMAIL` privately in Vercel to the sign-in address you want. The setup screen lets you choose a **new password of at least 12 characters** on your own device and generates `ADMIN_PASSWORD_HASH` and `SESSION_SECRET` locally using Web Crypto. The password is not sent or saved. Copy those two generated values into the matching Vercel environment variables, create `GITHUB_CONTENT_TOKEN` in GitHub with the permission above, add that token to Vercel, then redeploy. Never paste values into chat; change any password you have already shared. The editor's **Check again** button confirms when all four settings are present. Sign-in checks both email and password, returning a generic error if either is wrong.
 
 Alternatively, generate a scrypt password hash in your terminal without putting your password in shell history:
 
@@ -52,7 +53,7 @@ Login attempt limiting in serverless memory is not durable; add Vercel WAF/rate 
 
 An empty Vercel project called **all-in-one-translation** has been created. In its **Settings → Git**, install/authorize Vercel's GitHub integration for this repository and connect the existing project. The previous Git-linked deployment attempt was rejected because that integration was missing. Use the **Other** framework preset, root `./`, no build command, and deploy `main`. Do not create a duplicate project. `vercel.json` provides clean URLs and basic headers.
 
-Then add the three private environment variables above and redeploy. Check all five pages, `/api/content`, login/logout, and publishing a harmless edit in the admin dashboard. The backend will return a configuration error until those variables are set.
+Then add the four private environment variables above and redeploy. Check all five pages, `/api/content`, login/logout, and publishing a harmless edit in the admin dashboard. The backend will return a configuration error until those variables are set.
 
 ## Project briefs and privacy
 

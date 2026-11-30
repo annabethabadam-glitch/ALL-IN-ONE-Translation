@@ -1,6 +1,6 @@
 # Product Requirements Document — ALL IN ONE Translation
 
-**Version:** 2.3
+**Version:** 2.4
 **Status:** Five-page website and backend editor implemented in code; production credentials and Vercel deployment pending
 **Date:** 2026-11-30
 
@@ -49,13 +49,13 @@ Each list item has a stable ID. API validation limits field lengths, list sizes,
 | ID | Requirement | Status |
 | --- | --- | --- |
 | B-01 | Password-gated editor for services, portfolio, language pairs, fields, projects, reviews, and About. | Built in `/admin.html` and `admin.js`. |
-| B-02 | Server-side verification of a salted scrypt password hash; never send secrets to browser. | Built; requires private environment variables. |
+| B-02 | Server-side verification of a privately configured sign-in email and salted PBKDF2/scrypt password hash; generic invalid-credentials response. Never embed credentials in website source. | Built; requires private environment variables. |
 | B-03 | Signed, HttpOnly, SameSite=Strict session cookie with expiry; same-origin check on mutations. | Built. |
 | B-04 | Read current content from GitHub and write validated updates to `content/site.json` on `main`. | Built; requires a repository-scoped token with Contents read/write. |
 | B-05 | Public pages read fresh content from the backend and fall back to bundled JSON when backend is unavailable. | Built. |
 | B-06 | No secret values in the repository, public JavaScript, or chat. | Built with environment-variable configuration. |
 | B-07 | No owner email address in current public website files. | Built. Older Git history may still contain previously published content. |
-| B-08 | Setup status guides an unconfigured owner without exposing secrets. | Built with `/api/admin/status`; password/hash and signing secret can be generated locally in the browser. |
+| B-08 | Setup status guides an unconfigured owner without exposing secrets. | Built with `/api/admin/status`; password/hash and signing secret can be generated locally in the browser, and the sign-in email is set privately in Vercel. |
 | B-09 | Unpublished edits are autosaved in this browser tab, with explicit restore/discard and publish actions. | Built. Drafts are not sent to the server until Publish is selected. |
 
 **Security and operations:** Login attempt limiting is in-memory and is not a durable global rate limit across serverless instances. Enable Vercel WAF/rate limiting for `/api/admin/*` before broad public launch. The editor is marked `noindex`, but indexing controls are not authentication. Keep the GitHub token scoped to this one repository and rotate it if exposed. The runtime writes commits directly to `main`; branch protection must permit the token to update the content file.
@@ -73,7 +73,7 @@ Each list item has a stable ID. API validation limits field lengths, list sizes,
 ## 7. Deployment and launch dependencies
 
 1. An empty Vercel project named `all-in-one-translation` exists. Vercel's GitHub integration was not installed/authorized for this repository when deployment was attempted. Connect the repository in the existing Vercel project's **Settings → Git**, then deploy the latest `main` revision. Do not create a duplicate project.
-2. Set `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`, and `GITHUB_CONTENT_TOKEN` privately in Vercel for production. The editor returns a configuration error until all are present. See README for setup; never paste credentials into chat.
+2. Set `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`, and `GITHUB_CONTENT_TOKEN` privately in Vercel for production. Use a new, unique admin password of at least 12 characters; never reuse one shared in chat. The editor returns a configuration error until all are present. See README for setup; never paste credentials into chat.
 3. Verify the deployed five pages, fresh `/api/content`, login/logout, authorized saves, and changes appearing on the public site. Verify direct GitHub commits are allowed by branch protection.
 4. Confirm final scope wording and any additional language restrictions. Confirm real client work and permission before replacing illustrative entries or adding reviews.
 5. For actual inquiries, add a private server-side contact mechanism, spam protection, consent/privacy disclosures, and delivery tests. The current brief builder is not an inquiry form.
@@ -89,7 +89,7 @@ Each list item has a stable ID. API validation limits field lengths, list sizes,
 - [x] Current site source contains no owner email address.
 - [x] Node tests and local preview routes pass.
 - [x] Light/dark theme toggle follows system preference, persists a manual choice, and is available on public and admin pages.
-- [x] Admin setup guide, private browser-side password hash generation, and unpublished draft autosave/restore are implemented.
+- [x] Admin setup guide, email-and-password sign-in, private browser-side password hash generation, and unpublished draft autosave/restore are implemented.
 - [ ] Production environment variables configured privately.
 - [ ] Vercel Git integration connected and deployment verified.
 - [ ] Owner tests editing and publishing from the admin dashboard.

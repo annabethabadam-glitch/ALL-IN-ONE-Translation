@@ -27,9 +27,10 @@
       <div class="panel-icon" aria-hidden="true">✳</div>
       <p class="admin-eyebrow">ONE-TIME SETUP</p>
       <h2 id="setup-heading">Your editor isn't connected yet.</h2>
-      <p>To enable private sign-in and publishing, configure these three server-side settings in your Vercel project. Do not put passwords or tokens in this website or in chat.</p>
+      <p>To enable private sign-in and publishing, configure these four server-side settings in your Vercel project. Do not put your sign-in address, password, or tokens in website source or chat.</p>
       <ol class="setup-steps">
-        <li><strong>Admin password hash</strong><span>Choose a password privately and generate its hash using the README instructions.</span></li>
+        <li><strong>Admin sign-in email</strong><span>Set ADMIN_EMAIL privately in Vercel. This is for sign-in only and is never shown as a public contact address.</span></li>
+        <li><strong>Admin password hash</strong><span>Choose a new, unique password of at least 12 characters privately. A password shared in chat should not be used.</span></li>
         <li><strong>Session secret</strong><span>Generate a random signing secret.</span></li>
         <li><strong>GitHub content token</strong><span>Grant Contents read/write access to this repository only.</span></li>
       </ol>
@@ -46,7 +47,7 @@
         <p>Copy both values into the matching Vercel environment variables. They are not saved here and will disappear if you leave this page.</p>
         <label for="generated-hash">ADMIN_PASSWORD_HASH</label><textarea id="generated-hash" rows="3" readonly></textarea><button type="button" data-copy-target="generated-hash">Copy hash</button>
         <label for="generated-secret">SESSION_SECRET</label><textarea id="generated-secret" rows="2" readonly></textarea><button type="button" data-copy-target="generated-secret">Copy secret</button>
-        <p>You'll also need to create <strong>GITHUB_CONTENT_TOKEN</strong> privately in GitHub and add it to Vercel. Then redeploy before signing in.</p>
+        <p>Set <strong>ADMIN_EMAIL</strong> privately to your chosen sign-in address in Vercel. Also create <strong>GITHUB_CONTENT_TOKEN</strong> privately in GitHub and add it to Vercel. Then redeploy before signing in.</p>
       </div>
       <div class="setup-actions"><a class="button button-primary" href="https://github.com/annabethabadam-glitch/ALL-IN-ONE-Translation#configure-the-backend-privately" target="_blank" rel="noopener noreferrer">View setup guide <span class="button-arrow" aria-hidden="true">↗</span></a><button type="button" class="admin-quiet" id="setup-recheck">Check again</button></div>
       <p class="admin-status" id="setup-status" role="status" aria-live="polite"></p>
@@ -56,8 +57,10 @@
       <div class="panel-icon" aria-hidden="true">✳</div>
       <p class="admin-eyebrow">WELCOME BACK</p>
       <h2 id="login-heading">Sign in to edit</h2>
-      <p>Use the password you configured privately. It is verified on the server and never stored in your browser.</p>
+      <p>Use the sign-in email and password you configured privately. They are checked on the server and are not saved in browser storage.</p>
       <form id="login-form">
+        <label for="admin-email">Admin email</label>
+        <input id="admin-email" type="email" inputmode="email" autocomplete="username" maxlength="254" required>
         <label for="admin-password">Admin password</label>
         <div class="password-wrap"><input id="admin-password" type="password" autocomplete="current-password" required><button type="button" id="toggle-password" aria-label="Show password" aria-pressed="false">Show</button></div>
         <span id="caps-warning" class="caps-warning" hidden>Caps Lock is on</span>

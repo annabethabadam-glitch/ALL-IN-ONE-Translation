@@ -197,7 +197,7 @@ document.querySelector('#setup-generator').addEventListener('submit', async even
     password.value = '';
     confirmation.value = '';
     document.querySelector('#setup-values').hidden = false;
-    status.textContent = 'Values generated locally. Copy them into Vercel, then add the repository token and redeploy.';
+    status.textContent = 'Values generated locally. Set all four settings in Vercel, then redeploy.';
   } catch (error) { status.textContent = 'Could not generate setup values in this browser.'; }
   button.disabled = false;
 });
@@ -212,6 +212,7 @@ document.querySelectorAll('[data-copy-target]').forEach(button => button.addEven
   }
 }));
 
+const emailInput = document.querySelector('#admin-email');
 const passwordInput = document.querySelector('#admin-password');
 const passwordToggle = document.querySelector('#toggle-password');
 passwordToggle.addEventListener('click', () => {
@@ -226,16 +227,18 @@ passwordInput.addEventListener('blur', () => { document.querySelector('#caps-war
 
 document.querySelector('#login-form').addEventListener('submit', async event => {
   event.preventDefault();
+  const email = emailInput.value.trim();
   const password = passwordInput.value;
   const button = event.currentTarget.querySelector('button[type="submit"]');
   button.disabled = true;
   loginStatus.textContent = 'Signing in…';
   try {
-    await request('api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password }) });
-    passwordInput.value = '';
+    await request('api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
     await loadEditor();
+    emailInput.value = '';
     loginStatus.textContent = '';
   } catch (error) { loginStatus.textContent = error.message; }
+  passwordInput.value = '';
   button.disabled = false;
 });
 

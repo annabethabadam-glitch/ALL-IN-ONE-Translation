@@ -92,7 +92,7 @@ Single-page site with anchor navigation:
 4. Confirm whether certified/sworn translation is actually available and where; keep the current conditional FAQ until verified.
 5. Replace illustrative example project types with permissioned case studies only if genuine work and outcomes can be shared.
 6. If direct inquiries are wanted, implement a server-side form delivery service with a private destination and spam protection; update privacy disclosures and data-handling requirements.
-7. Deploy the approved site revision to Vercel and verify the resulting URL. A custom domain, analytics (if desired), and an original social-share image can follow. Do not claim the brief builder receives inquiries.
+7. An empty Vercel project exists for this site, but deployment is blocked until Vercel's GitHub integration is installed/authorized for the repository and connected to that project. Then deploy `main` and verify the resulting URL. A custom domain, analytics (if desired), and an original social-share image can follow. Do not claim the brief builder receives inquiries.
 
 ## 10. Acceptance criteria
 

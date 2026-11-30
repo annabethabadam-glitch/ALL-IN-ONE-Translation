@@ -26,9 +26,9 @@ These run with Node's built-in test runner; no packages need installing.
 
 This is a static website: there is no framework or build step. The repository includes `vercel.json` for clean URLs and basic response headers.
 
-1. In Vercel, choose **Add New → Project** and import `annabethabadam-glitch/ALL-IN-ONE-Translation` from GitHub. Connect/authorize the GitHub repository in Vercel if prompted.
-2. Use **Other** as the framework preset, root directory `./`, and leave the build command and output directory at their default/empty values. Deploy.
-3. Make sure approved changes are merged into the project's production branch (`main`). A linked Vercel project should redeploy from `main`; branch builds may appear as Preview deployments if Git integration is enabled.
+1. An empty Vercel project named **all-in-one-translation** has been created. In its **Settings → Git**, install/authorize Vercel's GitHub integration for `annabethabadam-glitch/ALL-IN-ONE-Translation` and connect that repository to the existing project. Do not create a duplicate project.
+2. Use **Other** as the framework preset, root directory `./`, and leave the build command and output directory at their default/empty values. Deploy the `main` branch.
+3. Make sure approved changes are merged into the production branch (`main`). Once Git integration is enabled, subsequent pushes to `main` should trigger production deployments.
 4. Open the Vercel URL and test navigation, mobile layout, and the brief builder's copy and manual-select states. For a custom domain, add it in Vercel project settings.
 
 Deploying to Vercel does not make the brief builder a submission form. Server-side delivery needs a separate configured service and privacy review.

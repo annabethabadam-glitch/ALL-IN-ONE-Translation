@@ -12,6 +12,10 @@ A five-page translation portfolio website with an editable content backend and i
 
 The separate `/admin` page is a password-protected content editor, not a sixth public portfolio page. Initial content lives in `content/site.json`. Illustrative entries are labeled; reviews are empty until real, permissioned feedback is added.
 
+## Light and dark mode
+
+A theme button in the header switches between light and dark glass palettes on all five pages and the admin editor. The first visit follows the device's color-scheme preference; a manual choice is saved in browser local storage and carries across pages. The chosen theme also updates the browser theme color. No account or backend storage is involved.
+
 ## Local preview
 
 ```sh

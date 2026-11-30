@@ -8,7 +8,18 @@
   "portfolio": [
     {"id":"product","category":"Digital & product","title":"A product that feels local","description":"Interfaces, websites, and product content shaped for a new audience.","label":"Illustrative example"},
     {"id":"documents","category":"Documents & detail","title":"Details that stay clear","description":"Complex documents where terminology and context matter.","label":"Illustrative example"},
-    {"id":"story","category":"Brand & story","title":"A voice that travels","description":"Creative work that keeps the feeling, not just the phrasing.","label":"Illustrative example"}
+    {"id":"story","category":"Brand & story","title":"A voice that travels","description":"Creative work that keeps the feeling, not just the phrasing.","label":"Illustrative example"},
+    {"id":"finance-showcase","category":"Business & finance","title":"Clarity across markets","description":"Example scope: adapt a business report so its figures, terminology, and intent remain clear to new readers.","label":"Illustrative example"},
+    {"id":"learning-showcase","category":"Education & research","title":"Learning without borders","description":"Example scope: reshape course materials and research summaries for learners in another language.","label":"Illustrative example"},
+    {"id":"health-showcase","category":"Health & science","title":"Careful communication","description":"Example scope: plan subject-aware language support for health information with specialist requirements confirmed first.","label":"Illustrative example"}
+  ],
+  "languagePairs": [
+    {"id":"en-fr","source":"English","target":"French","context":"Website localization"},
+    {"id":"es-de","source":"Spanish","target":"German","context":"Marketing campaign adaptation"},
+    {"id":"ar-en","source":"Arabic","target":"English","context":"Business document translation"},
+    {"id":"ja-pt","source":"Japanese","target":"Portuguese","context":"Product copy localization"},
+    {"id":"zh-it","source":"Mandarin Chinese","target":"Italian","context":"Technical content"},
+    {"id":"ko-es","source":"Korean","target":"Spanish","context":"Educational material"}
   ],
   "fields": [
     {"id":"business","title":"Business & finance","description":"Reports, proposals, communications, and commercial content."},

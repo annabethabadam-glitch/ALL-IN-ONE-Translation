@@ -37,6 +37,19 @@ function renderPortfolio(items) {
   });
 }
 
+function renderLanguagePairs(items) {
+  const root = document.querySelector('#language-pairs-list');
+  if (!root) return;
+  if (!items.length) { root.append(node('p', 'empty-state', 'Example language routes will appear here soon.')); return; }
+  items.forEach((item, index) => {
+    const card = node('article', 'pair-card glass-card');
+    const route = node('h3', 'pair-route');
+    route.append(node('span', 'pair-language', item.source), node('span', 'pair-arrow', '→'), node('span', 'pair-language', item.target));
+    card.append(node('span', 'pair-index', `${String(index + 1).padStart(2, '0')} / EXAMPLE ROUTE`), route, node('p', '', item.context), node('span', 'pair-spark', '✳'));
+    root.append(card);
+  });
+}
+
 function renderFields(items) {
   const root = document.querySelector('#fields-list');
   if (!root) return;
@@ -77,6 +90,7 @@ async function loadContent() {
       const content = await response.json();
       renderServices(content.services || []);
       renderPortfolio(content.portfolio || []);
+      renderLanguagePairs(content.languagePairs || []);
       renderFields(content.fields || []);
       renderProjects(content.projects || []);
       renderReviews(content.reviews || []);

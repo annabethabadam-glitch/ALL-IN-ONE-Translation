@@ -10,7 +10,7 @@ A five-page translation portfolio website with an editable content backend and i
 - `/projects` — Projects & Reviews
 - `/about` — About
 
-The separate `/admin` page is a password-protected content editor, not a sixth public portfolio page. Initial content lives in `content/site.json`. Illustrative entries are labeled; reviews are empty until real, permissioned feedback is added.
+The separate `/admin` page is a password-protected content editor, not a sixth public portfolio page. Initial content lives in `content/site.json`. Portfolio includes six **illustrative scopes**, not completed-client claims, and six **example language routes**. The Portfolio page states that a pair is confirmed for each brief, never guaranteed; language pairs involving Nigerian languages are excluded. Reviews remain empty until real, permissioned feedback is added. The admin dashboard has a **Language pairs** tab to add, edit, or remove sample routes (source, target, and context). Its API rejects common Nigerian-language names, but editors must still check both languages before publishing because a finite name list cannot cover every language or spelling.
 
 ## Light and dark mode
 

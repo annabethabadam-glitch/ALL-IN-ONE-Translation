@@ -1,6 +1,7 @@
 const sections = {
   services: { description: 'Manage the services visitors can explore.', fields: ['title', 'description'] },
   portfolio: { description: 'Show work only when you have permission. Label illustrative examples clearly.', fields: ['category', 'title', 'description', 'label'] },
+  languagePairs: { title: 'Language pairs', description: 'Example routes only, not guaranteed availability. Nigerian languages are excluded: check both languages before publishing.', fields: ['source', 'target', 'context'] },
   fields: { description: 'Describe the subject areas you welcome.', fields: ['title', 'description'] },
   projects: { description: 'Add real projects or clearly labeled example briefs.', fields: ['title', 'description', 'label'] },
   reviews: { description: 'Publish only real reviews approved by the person quoted.', fields: ['name', 'role', 'quote'] },
@@ -27,10 +28,14 @@ async function request(url, options = {}) {
   return body;
 }
 
-function storedDraft() {
+function storedDraft(latest) {
   try {
     const draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY));
-    if (draft && ['services','portfolio','fields','projects','reviews'].every(key => Array.isArray(draft.content?.[key])) && draft.content.about && typeof draft.content.about.heading === 'string') return draft.content;
+    if (draft && ['services','portfolio','fields','projects','reviews'].every(key => Array.isArray(draft.content?.[key])) && draft.content.about && typeof draft.content.about.heading === 'string') {
+      // A draft from before this section existed must not erase newer published pairs.
+      if (draft.content.languagePairs === undefined) return { ...draft.content, languagePairs: latest.languagePairs || [] };
+      if (Array.isArray(draft.content.languagePairs)) return draft.content;
+    }
   } catch (error) { /* Browser storage may be disabled. */ }
   return null;
 }
@@ -76,9 +81,13 @@ function field(label, value, onInput) {
   return wrap;
 }
 
+function itemName(item) {
+  return item.source && item.target ? `${item.source} → ${item.target}` : item.title || item.name || item.source || item.target || 'New item';
+}
+
 function renderEditor() {
   const config = sections[currentSection];
-  document.querySelector('#section-heading').textContent = currentSection === 'about' ? 'About' : currentSection[0].toUpperCase() + currentSection.slice(1);
+  document.querySelector('#section-heading').textContent = config.title || (currentSection === 'about' ? 'About' : currentSection[0].toUpperCase() + currentSection.slice(1));
   document.querySelector('#section-description').textContent = config.description;
   document.querySelector('#add-item').hidden = currentSection === 'about';
   document.querySelectorAll('.editor-tabs button').forEach(button => {
@@ -105,17 +114,20 @@ function renderEditor() {
     const top = document.createElement('div');
     top.className = 'editor-item-top';
     const title = document.createElement('strong');
-    title.textContent = `${String(index + 1).padStart(2, '0')} / ${item.title || item.name || 'New item'}`;
+    title.textContent = `${String(index + 1).padStart(2, '0')} / ${itemName(item)}`;
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.textContent = 'Remove';
-    remove.setAttribute('aria-label', `Remove ${item.title || item.name || 'new item'}`);
+    remove.setAttribute('aria-label', `Remove ${itemName(item)}`);
     remove.addEventListener('click', () => { items.splice(index, 1); markDirty(); renderEditor(); });
     top.append(title, remove);
     card.append(top);
     config.fields.forEach(key => card.append(field(key, item[key], value => {
       item[key] = value;
-      if (key === 'title' || key === 'name') title.textContent = `${String(index + 1).padStart(2, '0')} / ${value || 'New item'}`;
+      if (['title', 'name', 'source', 'target'].includes(key)) {
+        title.textContent = `${String(index + 1).padStart(2, '0')} / ${itemName(item)}`;
+        remove.setAttribute('aria-label', `Remove ${itemName(item)}`);
+      }
     })));
     workspace.append(card);
   });
@@ -129,7 +141,7 @@ async function loadEditor() {
   editorPanel.hidden = false;
   dirty = false;
   renderEditor();
-  const draft = storedDraft();
+  const draft = storedDraft(latest);
   if (draft && JSON.stringify(draft) !== JSON.stringify(latest)) {
     pendingDraft = draft;
     requireDraftDecision(true);

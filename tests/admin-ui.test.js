@@ -12,14 +12,21 @@ function admin() {
   const storage = new Map();
   const element = selector => {
     if (!elements.has(selector)) elements.set(selector, {
-      hidden: true, value: '', textContent: '', disabled: false, dataset: {}, style: { setProperty() {} },
+      hidden: true, value: '', textContent: '', disabled: false, dataset: {}, style: { setProperty() {} }, children: [],
       handlers: {}, addEventListener(type, handler) { this.handlers[type] = handler; },
       querySelector() { return { disabled: false }; },
-      setAttribute() {}, append() {}, replaceChildren() {}
+      setAttribute(key, value) { this[key] = value; },
+      append(...children) { this.children.push(...children); },
+      replaceChildren() { this.children = []; }
     });
     return elements.get(selector);
   };
-  const document = { querySelector: element, querySelectorAll: () => [], createElement: () => ({}) };
+  let created = 0;
+  const document = { querySelector: element, querySelectorAll: () => [], createElement: tag => {
+    const node = element(`created-${++created}`);
+    node.tagName = tag.toUpperCase();
+    return node;
+  } };
   const sessionStorage = {
     getItem(key) { return storage.get(key) ?? null; },
     setItem(key, value) { storage.set(key, value); },
@@ -46,6 +53,44 @@ test('admin autosaves content as a draft in tab storage, not a publish request',
   assert.equal(storage.has('admin-password'), false);
   vm.runInContext('clearDraft()', context);
   assert.equal(storage.size, 0);
+});
+
+test('old drafts preserve newer published language pairs on restore', () => {
+  const { storage, context } = admin();
+  const latest = JSON.parse(fs.readFileSync('content/site.json', 'utf8'));
+  const { languagePairs, ...oldDraft } = latest;
+  oldDraft.about.heading = 'Unpublished heading';
+  storage.set('aio-admin-content-draft-v1', JSON.stringify({ content: oldDraft }));
+  context.latest = latest;
+  assert.equal(vm.runInContext('storedDraft(latest).about.heading', context), 'Unpublished heading');
+  assert.equal(vm.runInContext('storedDraft(latest).languagePairs.length', context), languagePairs.length);
+  storage.set('aio-admin-content-draft-v1', JSON.stringify({ content: { ...oldDraft, languagePairs: [] } }));
+  assert.equal(vm.runInContext('storedDraft(latest).languagePairs.length', context), 0);
+});
+
+test('language pair editing is discoverable in the dashboard', () => {
+  const html = fs.readFileSync('admin.html', 'utf8');
+  assert.match(html, /data-section="languagePairs">Language pairs/);
+  assert.match(code, /Nigerian languages are excluded/);
+  assert.match(code, /fields: \['source', 'target', 'context'\]/);
+});
+
+test('language-pair fields can be edited and autosaved as a draft', () => {
+  const { element, timers, context } = admin();
+  context.fixture = JSON.parse(fs.readFileSync('content/site.json', 'utf8'));
+  vm.runInContext("content = fixture; currentSection = 'languagePairs'; renderEditor();", context);
+  assert.equal(element('#section-heading').textContent, 'Language pairs');
+  const cards = element('#editor-items').children;
+  assert.equal(cards.length, 6);
+  const firstCard = cards[0];
+  assert.match(firstCard.children[0].children[0].textContent, /English → French/);
+  const sourceControl = firstCard.children[1].children[1];
+  sourceControl.value = 'Italian';
+  sourceControl.handlers.input();
+  assert.equal(context.fixture.languagePairs[0].source, 'Italian');
+  assert.match(firstCard.children[0].children[0].textContent, /Italian → French/);
+  timers[0]();
+  assert.match(element('#save-status').textContent, /Draft saved/);
 });
 
 test('private browser generator creates a hash the server can verify', async () => {

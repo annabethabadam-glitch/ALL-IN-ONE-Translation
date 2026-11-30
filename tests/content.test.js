@@ -18,8 +18,24 @@ test('bundled content has the expected editable sections', () => {
   const clean = validateContent(fixture);
   assert.equal(clean.services.length, 4);
   assert.equal(clean.reviews.length, 0);
+  assert.equal(clean.portfolio.length, 6);
+  assert.equal(clean.languagePairs.length, 6);
+  assert.ok(clean.portfolio.every(item => item.label === 'Illustrative example'));
   assert.throws(() => validateContent({ ...fixture, services: [{ id: 'x', title: '', description: 'bad' }] }), /Invalid title/);
   assert.throws(() => validateContent({ ...fixture, fields: [fixture.fields[0], fixture.fields[0]] }), /duplicate ID/);
+});
+
+test('older content remains readable and pair validation enforces the language restriction', () => {
+  const { languagePairs, ...oldContent } = fixture;
+  assert.deepEqual(validateContent(oldContent).languagePairs, []);
+  assert.throws(() => validateContent({ ...fixture, languagePairs: null }), /Invalid languagePairs list/);
+  assert.throws(() => validateContent({ ...fixture, languagePairs: [languagePairs[0], languagePairs[0]] }), /duplicate ID/);
+  assert.throws(() => validateContent({ ...fixture, languagePairs: [{ ...languagePairs[0], source: '' }] }), /Invalid source/);
+  assert.throws(() => validateContent({ ...fixture, languagePairs: [{ ...languagePairs[0], target: 'Yorùbá' }] }), /Nigerian languages are excluded/);
+  assert.throws(() => validateContent({ ...fixture, languagePairs: [{ ...languagePairs[0], source: 'Igbo' }] }), /Nigerian languages are excluded/);
+  assert.throws(() => validateContent({ ...fixture, languagePairs: [{ ...languagePairs[0], target: 'English' }] }), /two different languages/);
+  const longList = Array.from({ length: 61 }, (_, i) => ({ ...languagePairs[0], id: `route-${i}` }));
+  assert.throws(() => validateContent({ ...fixture, languagePairs: longList }), /Invalid languagePairs list/);
 });
 
 test('admin requires credentials and rejects unauthenticated writes', async () => {
@@ -73,7 +89,9 @@ test('GitHub-backed publishing validates content and commits to main', async () 
     const saved = JSON.parse(requests[2].options.body);
     assert.equal(saved.sha, 'existing-sha');
     assert.equal(saved.branch, 'main');
-    assert.equal(JSON.parse(Buffer.from(saved.content, 'base64').toString()).services[0].title, 'Updated service');
+    const published = JSON.parse(Buffer.from(saved.content, 'base64').toString());
+    assert.equal(published.services[0].title, 'Updated service');
+    assert.deepEqual(published.languagePairs, fixture.languagePairs);
     assert.throws(() => validateContent({ ...fixture, reviews: [{ id: 'r1', name: 'Person', role: '', quote: 'Words' }] }), /Invalid role/);
   } finally {
     global.fetch = previousFetch;

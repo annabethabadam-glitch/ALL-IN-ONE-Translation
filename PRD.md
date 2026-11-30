@@ -1,12 +1,12 @@
 # Product Requirements Document — ALL IN ONE Translation
 
-**Version:** 2.2
+**Version:** 2.3
 **Status:** Five-page website and backend editor implemented in code; production credentials and Vercel deployment pending
 **Date:** 2026-11-30
 
 ## 1. Product overview
 
-ALL IN ONE Translation is a five-page public portfolio website for translation scouting and language services across fields and global language pairs, **excluding Nigerian languages**. A separate password-protected admin area lets the owner edit services, portfolio entries, fields, projects, reviews, and About copy without editing HTML. The public website remains honest about illustrative examples and does not invent client work or feedback.
+ALL IN ONE Translation is a five-page public portfolio website for translation scouting and language services across fields and global language pairs, **excluding Nigerian languages**. A separate password-protected admin area lets the owner edit services, portfolio entries, example language pairs, fields, projects, reviews, and About copy without editing HTML. The public website remains honest about illustrative examples and does not invent client work or feedback.
 
 ## 2. Goals
 
@@ -23,7 +23,7 @@ Exactly **five public pages** (the Services page is the entry page; no separate 
 | Page | Path | Purpose |
 | --- | --- | --- |
 | Services | `/` (`index.html`) | Brand introduction, editable services, process, local brief builder. |
-| Portfolio | `/portfolio` | Editable portfolio entries; illustrative examples labeled clearly. |
+| Portfolio | `/portfolio` | Editable portfolio entries and language-pair samples; illustrative examples labeled clearly and pair availability confirmed per brief. |
 | Fields | `/fields` | Editable subject areas and specialist-work qualification. |
 | Projects & Reviews | `/projects` | Editable projects and permissioned client reviews. Empty reviews state until genuine feedback is added. |
 | About | `/about` | Editable brand story and static FAQs clarifying scope and availability. |
@@ -35,19 +35,20 @@ The separate `/admin` editor is an operational tool, **not** counted as a public
 `content/site.json` provides the initial public content and a static fallback. The public website fetches `/api/content` for the latest GitHub-backed data when available. All user-authored strings are rendered as text, not HTML.
 
 - `services`: title, description.
-- `portfolio`: category, title, description, label (for example, “Illustrative example”).
+- `portfolio`: category, title, description, label (for example, “Illustrative example”). Six seeded examples describe possible scopes across digital, documents, brand, finance, education, and health; none claim completed client work.
+- `languagePairs`: source, target, context. Six seeded sample routes are examples, not guaranteed availability; both languages must be checked against the Nigerian-language exclusion before publication.
 - `fields`: title, description.
 - `projects`: title, description, label (for example, “Example brief”).
 - `reviews`: name, role, quote. Initially empty; never seed fake reviews.
 - `about`: heading and body.
 
-Each list item has a stable ID. API validation limits field lengths, list sizes, duplicate IDs, and malformed content. The editor can add, update, and remove entries in each list and edit About copy.
+Each list item has a stable ID. API validation limits field lengths, list sizes, duplicate IDs, and malformed content. Common Nigerian-language names are rejected in example routes, but the list is not exhaustive, so editors must check the exclusion manually as well. Older content files and tab-local drafts without `languagePairs` stay readable; restoring a legacy draft keeps newer published pairs. The editor can add, update, and remove entries in each list and edit About copy.
 
 ## 5. Admin and backend requirements
 
 | ID | Requirement | Status |
 | --- | --- | --- |
-| B-01 | Password-gated editor for all six content sections. | Built in `/admin.html` and `admin.js`. |
+| B-01 | Password-gated editor for services, portfolio, language pairs, fields, projects, reviews, and About. | Built in `/admin.html` and `admin.js`. |
 | B-02 | Server-side verification of a salted scrypt password hash; never send secrets to browser. | Built; requires private environment variables. |
 | B-03 | Signed, HttpOnly, SameSite=Strict session cookie with expiry; same-origin check on mutations. | Built. |
 | B-04 | Read current content from GitHub and write validated updates to `content/site.json` on `main`. | Built; requires a repository-scoped token with Contents read/write. |
@@ -81,7 +82,8 @@ Each list item has a stable ID. API validation limits field lengths, list sizes,
 ## 8. Acceptance criteria
 
 - [x] Exactly five public pages and a separate admin page.
-- [x] Services, portfolio, fields, projects, reviews, and About have editable content models.
+- [x] Services, portfolio, language pairs, fields, projects, reviews, and About have editable content models.
+- [x] Portfolio and language-pair samples are clearly illustrative, with pair availability per brief and no Nigerian-language offering.
 - [x] No fabricated reviews or completed-client claims.
 - [x] Backend routes require authentication for writes and validate content.
 - [x] Current site source contains no owner email address.

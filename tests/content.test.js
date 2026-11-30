@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 const { validateContent, readContent, writeContent } = require('../lib/content');
-const { verifyPassword, authorized, sameOrigin } = require('../lib/http');
+const { configured, verifyEmail, verifyPassword, authorized, sameOrigin } = require('../lib/http');
 const login = require('../api/admin/login');
 const adminContent = require('../api/admin/content');
 const adminStatus = require('../api/admin/status');
@@ -40,6 +40,7 @@ test('older content remains readable and pair validation enforces the language r
 
 test('admin requires credentials and rejects unauthenticated writes', async () => {
   const original = { ...process.env };
+  delete process.env.ADMIN_EMAIL;
   delete process.env.ADMIN_PASSWORD_HASH;
   delete process.env.SESSION_SECRET;
   delete process.env.GITHUB_CONTENT_TOKEN;
@@ -53,12 +54,22 @@ test('admin requires credentials and rejects unauthenticated writes', async () =
 test('password verification and signed cookie enforce access', async () => {
   const password = 'a-long-private-password';
   const salt = crypto.randomBytes(16);
+  process.env.ADMIN_EMAIL = 'owner@example.test';
   process.env.ADMIN_PASSWORD_HASH = `${salt.toString('hex')}$${crypto.scryptSync(password, salt, 64).toString('hex')}`;
   process.env.SESSION_SECRET = 'a-unique-session-secret-longer-than-32-characters';
   process.env.GITHUB_CONTENT_TOKEN = 'test-only-placeholder';
+  assert.equal(verifyEmail(' OWNER@EXAMPLE.TEST '), true);
+  assert.equal(verifyEmail('other@example.test'), false);
   assert.equal(verifyPassword(password), true);
   assert.equal(verifyPassword('wrong-password'), false);
-  const req = { method: 'POST', headers: { host: 'localhost:8000', origin: 'http://localhost:8000', 'content-type': 'application/json' }, body: { password }, socket: { remoteAddress: 'test-ip' } };
+  const req = { method: 'POST', headers: { host: 'localhost:8000', origin: 'http://localhost:8000', 'content-type': 'application/json' }, body: { email: 'Owner@Example.Test', password }, socket: { remoteAddress: 'test-ip' } };
+  for (const body of [{ email: 'other@example.test', password }, { email: 'owner@example.test', password: 'wrong-password' }, { password }]) {
+    const denied = response();
+    await login({ ...req, body }, denied);
+    assert.equal(denied.statusCode, 401);
+    assert.deepEqual(denied.body, { error: 'Invalid email or password' });
+    assert.equal(denied.headers['Set-Cookie'], undefined);
+  }
   const res = response();
   await login(req, res);
   assert.equal(res.statusCode, 200);
@@ -66,6 +77,7 @@ test('password verification and signed cookie enforce access', async () => {
   assert.equal(authorized({ headers: { cookie } }), true);
   assert.equal(authorized({ headers: { cookie: `${cookie}altered` } }), false);
   assert.equal(sameOrigin({ headers: { origin: 'https://another-site.test', host: 'localhost:8000' } }), false);
+  delete process.env.ADMIN_EMAIL;
   delete process.env.ADMIN_PASSWORD_HASH;
   delete process.env.SESSION_SECRET;
   delete process.env.GITHUB_CONTENT_TOKEN;
@@ -102,11 +114,13 @@ test('GitHub-backed publishing validates content and commits to main', async () 
 
 test('setup status reports readiness without exposing secrets', async () => {
   const previous = {
+    email: process.env.ADMIN_EMAIL,
     hash: process.env.ADMIN_PASSWORD_HASH,
     secret: process.env.SESSION_SECRET,
     token: process.env.GITHUB_CONTENT_TOKEN
   };
   try {
+    delete process.env.ADMIN_EMAIL;
     delete process.env.ADMIN_PASSWORD_HASH;
     delete process.env.SESSION_SECRET;
     delete process.env.GITHUB_CONTENT_TOKEN;
@@ -116,7 +130,7 @@ test('setup status reports readiness without exposing secrets', async () => {
     assert.equal(result.statusCode, 200);
     assert.equal(JSON.stringify(result.body).includes('password'), false);
   } finally {
-    for (const [key, value] of Object.entries({ ADMIN_PASSWORD_HASH: previous.hash, SESSION_SECRET: previous.secret, GITHUB_CONTENT_TOKEN: previous.token })) {
+    for (const [key, value] of Object.entries({ ADMIN_EMAIL: previous.email, ADMIN_PASSWORD_HASH: previous.hash, SESSION_SECRET: previous.secret, GITHUB_CONTENT_TOKEN: previous.token })) {
       if (value === undefined) delete process.env[key]; else process.env[key] = value;
     }
   }
@@ -127,16 +141,21 @@ test('browser-generated PBKDF2 hash verifies with server-side authentication', a
   const salt = crypto.randomBytes(16);
   const key = await crypto.webcrypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
   const bits = await crypto.webcrypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 300000 }, key, 512);
+  process.env.ADMIN_EMAIL = 'owner@example.test';
   process.env.ADMIN_PASSWORD_HASH = `pbkdf2$300000$${salt.toString('hex')}$${Buffer.from(bits).toString('hex')}`;
   process.env.SESSION_SECRET = 'a-long-test-only-session-secret-123456789';
   process.env.GITHUB_CONTENT_TOKEN = 'test-only-placeholder';
   try {
     assert.equal(verifyPassword(password), true);
     assert.equal(verifyPassword('incorrect'), false);
+    delete process.env.ADMIN_EMAIL;
+    assert.equal(configured(), false);
+    process.env.ADMIN_EMAIL = 'owner@example.test';
     const result = response();
     adminStatus({ method: 'GET' }, result);
     assert.deepEqual(result.body, { ready: true });
   } finally {
+    delete process.env.ADMIN_EMAIL;
     delete process.env.ADMIN_PASSWORD_HASH;
     delete process.env.SESSION_SECRET;
     delete process.env.GITHUB_CONTENT_TOKEN;

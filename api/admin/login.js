@@ -1,4 +1,4 @@
-const { json, sameOrigin, readJSON, configured, verifyPassword, makeSession } = require('../../lib/http');
+const { json, sameOrigin, readJSON, configured, verifyEmail, verifyPassword, makeSession } = require('../../lib/http');
 const attempts = new Map();
 
 module.exports = async function handler(req, res) {
@@ -10,11 +10,14 @@ module.exports = async function handler(req, res) {
   if (record.until < Date.now()) { record.count = 0; record.until = Date.now() + 15 * 60 * 1000; }
   if (record.count >= 5) return json(res, 429, { error: 'Too many attempts. Try again later.' });
   try {
-    const { password } = await readJSON(req);
-    if (!verifyPassword(password)) {
+    const { email, password } = await readJSON(req);
+    // Check both fields on every attempt; do not reveal which one was wrong.
+    const emailMatches = verifyEmail(email);
+    const passwordMatches = verifyPassword(password);
+    if (!emailMatches || !passwordMatches) {
       record.count++;
       attempts.set(key, record);
-      return json(res, 401, { error: 'Incorrect password' });
+      return json(res, 401, { error: 'Invalid email or password' });
     }
     attempts.delete(key);
     makeSession(res, req);

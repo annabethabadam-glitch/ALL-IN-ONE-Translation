@@ -1,6 +1,6 @@
 # Product Requirements Document — ALL IN ONE Translation
 
-**Version:** 2.1
+**Version:** 2.2
 **Status:** Five-page website and backend editor implemented in code; production credentials and Vercel deployment pending
 **Date:** 2026-11-30
 
@@ -54,6 +54,8 @@ Each list item has a stable ID. API validation limits field lengths, list sizes,
 | B-05 | Public pages read fresh content from the backend and fall back to bundled JSON when backend is unavailable. | Built. |
 | B-06 | No secret values in the repository, public JavaScript, or chat. | Built with environment-variable configuration. |
 | B-07 | No owner email address in current public website files. | Built. Older Git history may still contain previously published content. |
+| B-08 | Setup status guides an unconfigured owner without exposing secrets. | Built with `/api/admin/status`; password/hash and signing secret can be generated locally in the browser. |
+| B-09 | Unpublished edits are autosaved in this browser tab, with explicit restore/discard and publish actions. | Built. Drafts are not sent to the server until Publish is selected. |
 
 **Security and operations:** Login attempt limiting is in-memory and is not a durable global rate limit across serverless instances. Enable Vercel WAF/rate limiting for `/api/admin/*` before broad public launch. The editor is marked `noindex`, but indexing controls are not authentication. Keep the GitHub token scoped to this one repository and rotate it if exposed. The runtime writes commits directly to `main`; branch protection must permit the token to update the content file.
 
@@ -63,6 +65,7 @@ Each list item has a stable ID. API validation limits field lengths, list sizes,
 - Large editorial type, translucent glass layers, ambient violet/lilac gradients, rounded surfaces, and subtle depth evoke modern iPhone glassmorphism without copying Apple UI.
 - Responsive layouts stack gracefully on smaller screens; visible focus outlines, labels, skip link, semantic landmarks, and reduced-motion support remain in place.
 - A header toggle switches between light and dark glass palettes across all five pages and the admin editor. The initial setting follows the device preference; manual selection persists locally across pages and updates the browser theme color.
+- The admin editor uses subtle entrance, item, and ambient animations. Animations are disabled for reduced-motion users. Login has a show/hide password control and a Caps Lock hint.
 - Specialist, regulated, or certified requirements are confirmed for each specific project; no blanket guarantee is made.
 - The brief builder produces a local copy and selectable preview. It **does not send or store** visitor submissions. A private contact/delivery service is a separate future feature.
 
@@ -84,6 +87,7 @@ Each list item has a stable ID. API validation limits field lengths, list sizes,
 - [x] Current site source contains no owner email address.
 - [x] Node tests and local preview routes pass.
 - [x] Light/dark theme toggle follows system preference, persists a manual choice, and is available on public and admin pages.
+- [x] Admin setup guide, private browser-side password hash generation, and unpublished draft autosave/restore are implemented.
 - [ ] Production environment variables configured privately.
 - [ ] Vercel Git integration connected and deployment verified.
 - [ ] Owner tests editing and publishing from the admin dashboard.

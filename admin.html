@@ -1,7 +1,77 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex,nofollow"><title>Content editor — ALL IN ONE Translation</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><script src="theme.js"></script><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="admin.css"><link rel="stylesheet" href="theme.css"><script src="admin.js" defer></script></head>
-<body class="admin-body"><a class="skip-link" href="#main">Skip to editor</a><header class="admin-header"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span class="brand-type">ALL IN ONE<span>Translation</span></span></a><a class="admin-back" href="index.html">← View website</a></header><main id="main" class="admin-main"><div class="admin-intro"><p class="section-kicker"><span></span> PRIVATE CONTENT EDITOR</p><h1>Make it <em>your own.</em></h1><p>Edit your services, portfolio, fields, projects, reviews, and About page in one place. Changes are published to the website's content repository.</p></div>
-<section id="login-panel" class="admin-panel glass" aria-labelledby="login-heading"><h2 id="login-heading">Sign in to edit</h2><p>This editor requires server-side credentials. Your password is never stored in the browser.</p><form id="login-form"><label for="admin-password">Admin password</label><input id="admin-password" type="password" autocomplete="current-password" required><button class="button button-primary" type="submit">Sign in <span class="button-arrow" aria-hidden="true">↗</span></button></form><p class="admin-status" id="login-status" role="status" aria-live="polite"></p></section>
-<section id="editor-panel" class="admin-editor" hidden aria-labelledby="editor-heading"><div class="editor-top"><div><p class="section-kicker"><span></span> YOUR CONTENT</p><h2 id="editor-heading">Website content</h2></div><button type="button" class="admin-quiet" id="logout">Sign out ↗</button></div><div class="editor-layout"><nav class="editor-tabs" aria-label="Content sections"><button type="button" data-section="services" class="active">Services</button><button type="button" data-section="portfolio">Portfolio</button><button type="button" data-section="fields">Fields</button><button type="button" data-section="projects">Projects</button><button type="button" data-section="reviews">Reviews</button><button type="button" data-section="about">About</button></nav><div class="editor-workspace glass"><div class="workspace-heading"><div><h3 id="section-heading">Services</h3><p id="section-description">Manage what you offer.</p></div><button type="button" class="admin-add" id="add-item">+ Add item</button></div><div id="editor-items"></div></div></div><div class="editor-savebar"><p id="save-status" role="status" aria-live="polite">Review changes before publishing. Only share genuine, permissioned reviews.</p><button type="button" class="button button-primary" id="save-content">Publish changes <span class="button-arrow" aria-hidden="true">↗</span></button></div></section></main></body>
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f6f7fb">
+  <title>Content editor — ALL IN ONE Translation</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="admin.css"><link rel="stylesheet" href="theme.css">
+  <script src="admin.js" defer></script>
+</head>
+<body class="admin-body">
+  <a class="skip-link" href="#main">Skip to editor</a>
+  <header class="admin-header">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span class="brand-type">ALL IN ONE<span>Translation</span></span></a>
+    <a class="admin-back" href="index.html">← View website</a>
+  </header>
+  <main id="main" class="admin-main">
+    <div class="admin-intro">
+      <div class="admin-ambient" aria-hidden="true"></div>
+      <p class="section-kicker"><span></span> PRIVATE CONTENT EDITOR</p>
+      <h1>Make it <em>your own.</em></h1>
+      <p>Edit your services, portfolio, fields, projects, reviews, and About page in one place. Your work is saved as a draft in this tab until you choose to publish.</p>
+    </div>
+
+    <section id="setup-panel" class="admin-panel glass" aria-labelledby="setup-heading" hidden>
+      <div class="panel-icon" aria-hidden="true">✳</div>
+      <p class="admin-eyebrow">ONE-TIME SETUP</p>
+      <h2 id="setup-heading">Your editor isn't connected yet.</h2>
+      <p>To enable private sign-in and publishing, configure these three server-side settings in your Vercel project. Do not put passwords or tokens in this website or in chat.</p>
+      <ol class="setup-steps">
+        <li><strong>Admin password hash</strong><span>Choose a password privately and generate its hash using the README instructions.</span></li>
+        <li><strong>Session secret</strong><span>Generate a random signing secret.</span></li>
+        <li><strong>GitHub content token</strong><span>Grant Contents read/write access to this repository only.</span></li>
+      </ol>
+      <form id="setup-generator" class="setup-generator">
+        <h3>Choose your admin password privately</h3>
+        <p>This generator runs only in your browser. It never sends or saves the password.</p>
+        <label for="setup-password">New password (12 characters minimum)</label>
+        <input id="setup-password" type="password" minlength="12" autocomplete="new-password" required>
+        <label for="setup-confirm">Confirm password</label>
+        <input id="setup-confirm" type="password" minlength="12" autocomplete="new-password" required>
+        <button type="submit" class="admin-add">Generate private setup values</button>
+      </form>
+      <div id="setup-values" class="setup-values" hidden>
+        <p>Copy both values into the matching Vercel environment variables. They are not saved here and will disappear if you leave this page.</p>
+        <label for="generated-hash">ADMIN_PASSWORD_HASH</label><textarea id="generated-hash" rows="3" readonly></textarea><button type="button" data-copy-target="generated-hash">Copy hash</button>
+        <label for="generated-secret">SESSION_SECRET</label><textarea id="generated-secret" rows="2" readonly></textarea><button type="button" data-copy-target="generated-secret">Copy secret</button>
+        <p>You'll also need to create <strong>GITHUB_CONTENT_TOKEN</strong> privately in GitHub and add it to Vercel. Then redeploy before signing in.</p>
+      </div>
+      <div class="setup-actions"><a class="button button-primary" href="https://github.com/annabethabadam-glitch/ALL-IN-ONE-Translation#configure-the-backend-privately" target="_blank" rel="noopener noreferrer">View setup guide <span class="button-arrow" aria-hidden="true">↗</span></a><button type="button" class="admin-quiet" id="setup-recheck">Check again</button></div>
+      <p class="admin-status" id="setup-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="login-panel" class="admin-panel glass" aria-labelledby="login-heading" hidden>
+      <div class="panel-icon" aria-hidden="true">✳</div>
+      <p class="admin-eyebrow">WELCOME BACK</p>
+      <h2 id="login-heading">Sign in to edit</h2>
+      <p>Use the password you configured privately. It is verified on the server and never stored in your browser.</p>
+      <form id="login-form">
+        <label for="admin-password">Admin password</label>
+        <div class="password-wrap"><input id="admin-password" type="password" autocomplete="current-password" required><button type="button" id="toggle-password" aria-label="Show password" aria-pressed="false">Show</button></div>
+        <span id="caps-warning" class="caps-warning" hidden>Caps Lock is on</span>
+        <button class="button button-primary" type="submit">Sign in <span class="button-arrow" aria-hidden="true">↗</span></button>
+      </form>
+      <p class="admin-status" id="login-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="editor-panel" class="admin-editor" hidden aria-labelledby="editor-heading">
+      <div class="editor-top"><div><p class="section-kicker"><span></span> YOUR CONTENT</p><h2 id="editor-heading">Website content</h2><p>Changes are automatically saved as a draft in this browser tab. Nothing goes live until you publish.</p></div><button type="button" class="admin-quiet" id="logout">Sign out ↗</button></div>
+      <div id="draft-banner" class="draft-banner" hidden><div><strong>Unpublished draft found</strong><p>Restore the changes from this tab, or discard them and keep the latest published content.</p></div><div class="draft-actions"><button type="button" id="restore-draft">Restore draft</button><button type="button" id="discard-draft">Discard</button></div></div>
+      <div class="editor-layout"><nav class="editor-tabs" aria-label="Content sections"><button type="button" data-section="services" class="active">Services</button><button type="button" data-section="portfolio">Portfolio</button><button type="button" data-section="fields">Fields</button><button type="button" data-section="projects">Projects</button><button type="button" data-section="reviews">Reviews</button><button type="button" data-section="about">About</button></nav><div class="editor-workspace glass"><div class="workspace-heading"><div><h3 id="section-heading">Services</h3><p id="section-description">Manage what you offer.</p></div><button type="button" class="admin-add" id="add-item">+ Add item</button></div><div id="editor-items"></div></div></div>
+      <div class="editor-savebar"><p id="save-status" role="status" aria-live="polite">Only share genuine, permissioned reviews. Publish when you're ready.</p><button type="button" class="button button-primary" id="save-content">Publish changes <span class="button-arrow" aria-hidden="true">↗</span></button></div>
+    </section>
+  </main>
+</body>
 </html>

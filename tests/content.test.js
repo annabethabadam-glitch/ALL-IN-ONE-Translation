@@ -6,6 +6,7 @@ const { validateContent, readContent, writeContent } = require('../lib/content')
 const { verifyPassword, authorized, sameOrigin } = require('../lib/http');
 const login = require('../api/admin/login');
 const adminContent = require('../api/admin/content');
+const adminStatus = require('../api/admin/status');
 
 const fixture = JSON.parse(fs.readFileSync('content/site.json', 'utf8'));
 function response() {
@@ -78,5 +79,48 @@ test('GitHub-backed publishing validates content and commits to main', async () 
     global.fetch = previousFetch;
     if (previousToken === undefined) delete process.env.GITHUB_CONTENT_TOKEN;
     else process.env.GITHUB_CONTENT_TOKEN = previousToken;
+  }
+});
+
+test('setup status reports readiness without exposing secrets', async () => {
+  const previous = {
+    hash: process.env.ADMIN_PASSWORD_HASH,
+    secret: process.env.SESSION_SECRET,
+    token: process.env.GITHUB_CONTENT_TOKEN
+  };
+  try {
+    delete process.env.ADMIN_PASSWORD_HASH;
+    delete process.env.SESSION_SECRET;
+    delete process.env.GITHUB_CONTENT_TOKEN;
+    const result = response();
+    adminStatus({ method: 'GET' }, result);
+    assert.deepEqual(result.body, { ready: false });
+    assert.equal(result.statusCode, 200);
+    assert.equal(JSON.stringify(result.body).includes('password'), false);
+  } finally {
+    for (const [key, value] of Object.entries({ ADMIN_PASSWORD_HASH: previous.hash, SESSION_SECRET: previous.secret, GITHUB_CONTENT_TOKEN: previous.token })) {
+      if (value === undefined) delete process.env[key]; else process.env[key] = value;
+    }
+  }
+});
+
+test('browser-generated PBKDF2 hash verifies with server-side authentication', async () => {
+  const password = 'a-test-only-admin-password';
+  const salt = crypto.randomBytes(16);
+  const key = await crypto.webcrypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.webcrypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 300000 }, key, 512);
+  process.env.ADMIN_PASSWORD_HASH = `pbkdf2$300000$${salt.toString('hex')}$${Buffer.from(bits).toString('hex')}`;
+  process.env.SESSION_SECRET = 'a-long-test-only-session-secret-123456789';
+  process.env.GITHUB_CONTENT_TOKEN = 'test-only-placeholder';
+  try {
+    assert.equal(verifyPassword(password), true);
+    assert.equal(verifyPassword('incorrect'), false);
+    const result = response();
+    adminStatus({ method: 'GET' }, result);
+    assert.deepEqual(result.body, { ready: true });
+  } finally {
+    delete process.env.ADMIN_PASSWORD_HASH;
+    delete process.env.SESSION_SECRET;
+    delete process.env.GITHUB_CONTENT_TOKEN;
   }
 });
